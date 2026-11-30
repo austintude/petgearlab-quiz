@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wag &amp; Wander Quiz</title>
+<style>
+  :root {
+    --forest: #24493f;
+    --forest-dark: #17302a;
+    --cream: #fff6e6;
+    --sand: #f4e2c3;
+    --orange: #f28c28;
+    --orange-dark: #d9741a;
+    --sky: #7cc8e8;
+    --ink: #22302c;
+    --white: #ffffff;
+    --error: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 10% 8%, var(--sky) 0, transparent 38%),
+      radial-gradient(circle at 92% 94%, var(--orange) 0, transparent 34%),
+      var(--cream);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 14px 16px;
+  }
+  .card {
+    width: 100%;
+    max-width: 560px;
+    background: var(--white);
+    border-radius: 24px;
+    padding: 28px 22px 26px;
+    box-shadow: 0 10px 0 var(--forest), 0 22px 40px rgba(23, 48, 42, 0.22);
+    border: 3px solid var(--forest);
+  }
+  .screen[hidden] { display: none; }
+  .screen { animation: pop 0.35s ease; }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .screen { animation: none; }
+    * { transition: none !important; }
+  }
+  h1, h2 { margin: 0; color: var(--forest); line-height: 1.12; }
+  h1 { font-size: 2.1rem; letter-spacing: -0.02em; }
+  h2 { font-size: 1.45rem; }
+  h1:focus, h2:focus { outline: none; }
+  .center { text-align: center; }
+  .paw { width: 96px; height: 96px; display: block; margin: 0 auto 10px; }
+  .hook { font-size: 1.15rem; margin: 14px 0 24px; line-height: 1.4; }
+  .btn {
+    display: inline-block;
+    font: inherit;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--white);
+    background: var(--orange);
+    border: 0;
+    border-bottom: 5px solid var(--orange-dark);
+    border-radius: 16px;
+    padding: 14px 30px;
+    cursor: pointer;
+    min-height: 52px;
+    transition: transform 0.1s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(2px); border-bottom-width: 3px; }
+  .btn.ghost {
+    color: var(--forest);
+    background: var(--sand);
+    border-bottom-color: #d8c19b;
+  }
+  .btn:focus-visible, .answer:focus-visible, input:focus-visible {
+    outline: 3px solid var(--sky);
+    outline-offset: 2px;
+  }
+  .progress-wrap { margin-bottom: 20px; }
+  .progress-label { font-size: 0.9rem; font-weight: 700; color: var(--forest); margin-bottom: 8px; }
+  .bar { height: 14px; background: var(--sand); border-radius: 99px; overflow: hidden; }
+  .fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--orange), #ffb347); border-radius: 99px; transition: width 0.35s ease; }
+  .answers { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 12px; }
+  .answer {
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    font-size: 1.05rem;
+    color: var(--ink);
+    background: var(--cream);
+    border: 2px solid var(--forest);
+    border-radius: 16px;
+    padding: 14px 16px;
+    min-height: 56px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: background 0.12s ease, transform 0.12s ease;
+  }
+  .answer:hover { background: var(--sand); transform: translateX(3px); }
+  .answer.picked { background: var(--orange); color: var(--white); border-color: var(--orange-dark); }
+  .answer .emo { font-size: 1.5rem; flex: none; }
+  .result-badge {
+    width: 92px; height: 92px; margin: 0 auto 12px;
+    border-radius: 50%;
+    background: var(--sand);
+    border: 3px solid var(--forest);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem;
+  }
+  .eyebrow { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--orange-dark); margin: 0 0 6px; }
+  .result-text { font-size: 1.05rem; line-height: 1.5; margin: 12px 0 18px; }
+  .reco {
+    background: var(--forest);
+    color: var(--cream);
+    border-radius: 18px;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+  }
+  .reco .small { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sky); margin: 0 0 4px; }
+  .reco .name { font-size: 1.35rem; font-weight: 800; margin: 0; }
+  .offer {
+    border: 2px dashed var(--forest);
+    border-radius: 18px;
+    padding: 16px;
+    background: var(--cream);
+    margin-bottom: 18px;
+  }
+  .offer h3 { margin: 0 0 10px; font-size: 1.15rem; color: var(--forest); }
+  .field-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  input[type="text"] {
+    flex: 1 1 200px;
+    min-width: 0;
+    font: inherit;
+    font-size: 1rem;
+    padding: 13px 14px;
+    border: 2px solid var(--forest);
+    border-radius: 14px;
+    min-height: 52px;
+    background: var(--white);
+    color: var(--ink);
+  }
+  .err { color: var(--error); font-weight: 700; font-size: 0.92rem; margin: 8px 0 0; min-height: 1.2em; }
+  .thanks { font-weight: 700; color: var(--forest); font-size: 1.05rem; margin: 0; }
+  .demo {
+    margin: 18px 0 0;
+    font-size: 0.85rem;
+    color: var(--forest-dark);
+    text-align: center;
+    background: rgba(255, 255, 255, 0.75);
+    padding: 6px 12px;
+    border-radius: 99px;
+  }
+  @media (min-width: 520px) {
+    .card { padding: 36px 34px 32px; }
+    h1 { font-size: 2.6rem; }
+  }
+</style>
+</head>
+<body>
+
+<main class="card" id="app">
+
+  <!-- Start screen -->
+  <section class="screen center" id="screen-start">
+    <svg class="paw" viewBox="0 0 100 100" role="img" aria-label="Paw print">
+      <ellipse cx="50" cy="66" rx="22" ry="18" fill="#f28c28"/>
+      <ellipse cx="22" cy="42" rx="9" ry="12" fill="#f28c28" transform="rotate(-20 22 42)"/>
+      <ellipse cx="40" cy="26" rx="9" ry="13" fill="#f28c28" transform="rotate(-6 40 26)"/>
+      <ellipse cx="60" cy="26" rx="9" ry="13" fill="#f28c28" transform="rotate(6 60 26)"/>
+      <ellipse cx="78" cy="42" rx="9" ry="12" fill="#f28c28" transform="rotate(20 78 42)"/>
+    </svg>
+    <h1 id="brand-name" tabindex="-1">Wag &amp; Wander</h1>
+    <p class="hook">Which gear matches your dog's adventure style? Find out in 60 seconds.</p>
+    <button class="btn" id="start-btn" type="button">Start the quiz</button>
+  </section>
+
+  <!-- Question screen -->
+  <section class="screen" id="screen-question" hidden>
+    <div class="progress-wrap">
+      <div class="progress-label" id="progress-label">Question 1 of 5</div>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="1" id="bar">
+        <div class="fill" id="fill"></div>
+      </div>
+    </div>
+    <h2 id="q-text" tabindex="-1"></h2>
+    <ul class="answers" id="answers"></ul>
+  </section>
+
+  <!-- Result screen -->
+  <section class="screen center" id="screen-result" hidden>
+    <div class="result-badge" id="r-emoji" aria-hidden="true"></div>
+    <p class="eyebrow">Your adventure style</p>
+    <h2 id="r-title" tabindex="-1"></h2>
+    <p class="result-text" id="r-text"></p>
+
+    <div class="reco">
+      <p class="small">We recommend</p>
+      <p class="name" id="r-product"></p>
+    </div>
+
+    <div class="offer" id="offer">
+      <form id="email-form" novalidate>
+        <h3><label for="email">Get 10% off your first order.</label></h3>
+        <div class="field-row">
+          <input type="text" id="email" name="email" inputmode="email" autocomplete="off" placeholder="you@example.com" aria-describedby="email-err">
+          <button class="btn" type="submit">Get my 10%</button>
+        </div>
+        <p class="err" id="email-err" role="alert"></p>
+      </form>
+      <p class="thanks" id="thanks" hidden>Thank you! Your 10% off is on its way. Happy adventuring!</p>
+    </div>
+
+    <button class="btn ghost" id="retake-btn" type="button">Retake the quiz</button>
+  </section>
+
+</main>
+
+<p class="demo">Class demo. Nothing you type is sent or saved.</p>
+
+<script>
+(function () {
+  // Products, in order. A tie goes to the lowest number here.
+  var products = [
+    { name: "Trailblazer Harness",   emoji: "🥾" },
+    { name: "Splash Pup Life Vest",  emoji: "🌊" },
+    { name: "Cloud Nine Travel Bed", emoji: "☁️" },
+    { name: "Brain Snack Puzzle Pack", emoji: "🧩" }
+  ];
+
+  var results = [
+    {
+      title: "The Trail Boss",
+      text: "You and your dog treat every weekend like a summit attempt, and neither of you ever asks if we are there yet. Your pup deserves a harness that keeps pace with every steep, muddy mile."
+    },
+    {
+      title: "The Splash Captain",
+      text: "If there is water within a mile, your dog already knows where it is and is pulling you toward it. Keep that cannonball energy safe and floating all summer long."
+    },
+    {
+      title: "The Cozy Commander",
+      text: "Your idea of adventure includes a very good nap at the end of it, and your dog fully agrees. Give your best friend a soft landing spot wherever the road takes you both."
+    },
+    {
+      title: "The Mastermind Pup",
+      text: "Your dog has a big brain and zero patience for boring walks, and you love them for it. Feed that curiosity with snacks that make them think before they chew."
+    }
+  ];
+
+  // Each answer adds one point to the product number in "p".
+  var questions = [
+    {
+      q: "What does a perfect Saturday with your dog look like?",
+      a: [
+        { t: "Hiking a steep ridge at sunrise", e: "⛰️", p: 0 },
+        { t: "Cannonballing off a dock at the lake", e: "🏊", p: 1 },
+        { t: "A long nap in a sunbeam, then a slow stroll", e: "😴", p: 2 },
+        { t: "Learning a brand new trick before brunch", e: "🎓", p: 3 }
+      ]
+    },
+    {
+      q: "Pick your dog's superpower.",
+      a: [
+        { t: "Endless curiosity", e: "🔍", p: 3 },
+        { t: "Fearless in the water", e: "🤿", p: 1 },
+        { t: "Unstoppable energy", e: "⚡", p: 0 },
+        { t: "Professional-level chill", e: "🛋️", p: 2 }
+      ]
+    },
+    {
+      q: "When you pull up somewhere new, your dog...",
+      a: [
+        { t: "Hops out slowly and finds the softest spot", e: "🧸", p: 2 },
+        { t: "Pulls straight toward the trail", e: "🥾", p: 0 },
+        { t: "Bolts for the nearest water", e: "💦", p: 1 },
+        { t: "Sniffs every rock and stick", e: "👃", p: 3 }
+      ]
+    },
+    {
+      q: "It is a rainy day. What is the plan?",
+      a: [
+        { t: "Puzzle games on the living room floor", e: "🧩", p: 3 },
+        { t: "Blankets, snacks and a movie", e: "🍿", p: 2 },
+        { t: "Rain jackets on, we are going out anyway", e: "🌧️", p: 0 },
+        { t: "Splash through every puddle on the block", e: "🐾", p: 1 }
+      ]
+    },
+    {
+      q: "Pick the dream weekend trip.",
+      a: [
+        { t: "A lake house with its own dock", e: "🏡", p: 1 },
+        { t: "Backpacking through the mountains", e: "🎒", p: 0 },
+        { t: "A new town full of new smells to figure out", e: "🗺️", p: 3 },
+        { t: "A cabin with a crackling fireplace", e: "🔥", p: 2 }
+      ]
+    }
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var screens = {
+    start: $("screen-start"),
+    question: $("screen-question"),
+    result: $("screen-result")
+  };
+
+  var current = 0;
+  var scores = [0, 0, 0, 0];
+  var locked = false;
+
+  function show(name, focusEl) {
+    for (var k in screens) { screens[k].hidden = (k !== name); }
+    if (focusEl) { focusEl.focus({ preventScroll: true }); }
+    window.scrollTo(0, 0);
+  }
+
+  function renderQuestion() {
+    var item = questions[current];
+    var total = questions.length;
+    $("progress-label").textContent = "Question " + (current + 1) + " of " + total;
+    $("bar").setAttribute("aria-valuenow", String(current + 1));
+    $("fill").style.width = ((current + 1) / total * 100) + "%";
+    $("q-text").textContent = item.q;
+
+    var list = $("answers");
+    list.innerHTML = "";
+    item.a.forEach(function (ans) {
+      var li = document.createElement("li");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "answer";
+      var emo = document.createElement("span");
+      emo.className = "emo";
+      emo.setAttribute("aria-hidden", "true");
+      emo.textContent = ans.e;
+      var label = document.createElement("span");
+      label.textContent = ans.t;
+      btn.appendChild(emo);
+      btn.appendChild(label);
+      btn.addEventListener("click", function () { choose(btn, ans.p); });
+      li.appendChild(btn);
+      list.appendChild(li);
+    });
+    locked = false;
+  }
+
+  function choose(btn, productIndex) {
+    if (locked) { return; }
+    locked = true;
+    btn.classList.add("picked");
+    scores[productIndex] += 1;
+    setTimeout(function () {
+      current += 1;
+      if (current < questions.length) {
+        renderQuestion();
+        show("question", $("q-text"));
+      } else {
+        showResult();
+      }
+    }, 280);
+  }
+
+  function winner() {
+    var best = 0;
+    for (var i = 1; i < scores.length; i++) {
+      if (scores[i] > scores[best]) { best = i; } // strict ">" keeps the first product on a tie
+    }
+    return best;
+  }
+
+  function showResult() {
+    var w = winner();
+    $("r-emoji").textContent = products[w].emoji;
+    $("r-title").textContent = results[w].title;
+    $("r-text").textContent = results[w].text;
+    $("r-product").textContent = products[w].name;
+    resetEmailBox();
+    show("result", $("r-title"));
+  }
+
+  function resetEmailBox() {
+    $("email").value = "";
+    $("email-err").textContent = "";
+    $("email-form").hidden = false;
+    $("thanks").hidden = true;
+  }
+
+  function startQuiz() {
+    current = 0;
+    scores = [0, 0, 0, 0];
+    renderQuestion();
+    show("question", $("q-text"));
+  }
+
+  $("start-btn").addEventListener("click", startQuiz);
+  $("retake-btn").addEventListener("click", function () {
+    show("start", $("brand-name"));
+  });
+
+  $("email-form").addEventListener("submit", function (ev) {
+    ev.preventDefault(); // nothing is ever sent anywhere
+    var value = $("email").value.replace(/^\s+|\s+$/g, "");
+    var looksLikeEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+    if (!looksLikeEmail) {
+      $("email-err").textContent = "Please enter a valid email, like you@example.com.";
+      $("email").focus();
+      return;
+    }
+    $("email").value = "";
+    $("email-err").textContent = "";
+    $("email-form").hidden = true;
+    $("thanks").hidden = false;
+  });
+})();
+</script>
+</body>
+</html>
